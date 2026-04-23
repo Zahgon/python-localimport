@@ -17,23 +17,12 @@ if t.TYPE_CHECKING:
 
 def is_local(filename: str, pathlist: t.List[str]) -> bool:
   ''' Returns True if *filename* is a subpath of any of the paths in *pathlist*. '''
-
-  filename = os.path.abspath(filename)
-  for path_name in pathlist:
-    path_name = os.path.abspath(path_name)
-    if is_subpath(filename, path_name):
-      return True
-  return False
+  pass
 
 
 def is_subpath(path: str, parent: str) -> bool:
   ''' Returns True if *path* points to the same or a subpath of *parent*. '''
-
-  try:
-    relpath = os.path.relpath(path, parent)
-  except ValueError:
-    return False  # happens on Windows if drive letters don't match
-  return relpath == os.curdir or not relpath.startswith(os.pardir)
+  pass
 
 
 def eval_pth(
@@ -48,81 +37,18 @@ def eval_pth(
   If *imports* is specified, it must be a list. `import` statements will not executed but instead appended to
   that list in tuples of (*filename*, *line*, *stmt*).
   '''
-
-  if dest is None:
-    dest = sys.path
-
-  if not os.path.isfile(filename):
-    return []
-
-  with open(filename, 'r') as fp:
-    for index, line in enumerate(fp):
-      if line.startswith('import'):
-        if imports is None:
-          exec_pth_import(filename, index+1, line)
-        else:
-          imports.append((filename, index+1, line))
-      else:
-        index = line.find('#')
-        if index > 0: line = line[:index]
-        line = line.strip()
-        if not os.path.isabs(line):
-          line = os.path.join(os.path.dirname(filename), line)
-        line = os.path.normpath(line)
-        if line and line not in dest:
-          dest.insert(0, line)
-
-  return dest
+  pass
 
 
 def exec_pth_import(filename: str, lineno: int, line: str) -> None:
-  line = '\n' * (lineno - 1) + line.strip()
-  try:
-    exec(compile(line, filename, 'exec'))
-  except BaseException:
-    traceback.print_exc()
+  pass
 
 
 def extend_path(pth: t.List[str], name: str) -> t.List[str]:
   ''' Better implementation of #pkgutil.extend_path()  which adds support for zipped Python eggs. The original
   #pkgutil.extend_path() gets mocked by this function inside the #localimport context.
   '''
-
-  def zip_isfile(z, name):
-    name.rstrip('/')
-    return name in z.namelist()
-
-  pname = os.path.join(*name.split('.'))
-  zname = '/'.join(name.split('.'))
-  init_py = '__init__' + os.extsep + 'py'
-  init_pyc = '__init__' + os.extsep + 'pyc'
-  init_pyo = '__init__' + os.extsep + 'pyo'
-
-  mod_path = list(pth)
-  for path in sys.path:
-    if zipfile.is_zipfile(path):
-      try:
-        egg = zipfile.ZipFile(path, 'r')
-        addpath = (
-          zip_isfile(egg, zname + '/__init__.py') or
-          zip_isfile(egg, zname + '/__init__.pyc') or
-          zip_isfile(egg, zname + '/__init__.pyo'))
-        fpath = os.path.join(path, path, zname)
-        if addpath and fpath not in mod_path:
-          mod_path.append(fpath)
-      except (zipfile.BadZipfile, zipfile.LargeZipFile):
-        pass  # xxx: Show a warning at least?
-    else:
-      path = os.path.join(path, pname)
-      if os.path.isdir(path) and path not in mod_path:
-        addpath = (
-          os.path.isfile(os.path.join(path, init_py)) or
-          os.path.isfile(os.path.join(path, init_pyc)) or
-          os.path.isfile(os.path.join(path, init_pyo)))
-        if addpath and path not in mod_path:
-          mod_path.append(path)
-
-  return [os.path.normpath(x) for x in mod_path]
+  pass
 
 
 class localimport:
@@ -301,41 +227,13 @@ class localimport:
     #pkgutil.extend_path() afterwards as the original implementation doesn't
     seem to properly find all available namespace paths.
     '''
-
-    self.state['declare_namespace'](package_name)
-    mod = sys.modules[package_name]
-    mod.__path__ = pkgutil.extend_path(mod.__path__, package_name)  # type: ignore
+    pass
 
   def discover(self) -> t.Iterable[pkgutil.ModuleInfo]:
-    return pkgutil.iter_modules(self.path)
+    pass
 
   def disable(self, module: t.Union[t.List[str], str]) -> None:
-    if not isinstance(module, str):
-      for module_name in module:
-        self.disable(module_name)
-      return
-
-    sub_prefix = module + '.'
-    modules = {}
-    for key, mod in sys.modules.items():
-      if key == module or key.startswith(sub_prefix):
-        try: parent_name = '.'.join(key.split('.')[:-1])
-        except IndexError: parent_name = None
-
-        # Delete the child module reference from the parent module.
-        modules[key] = mod
-        if parent_name and parent_name in sys.modules:
-          parent = sys.modules[parent_name]
-          try:
-            delattr(parent, key.split('.')[-1])
-          except AttributeError:
-            pass
-
-    # Pop all the modules we found from sys.modules
-    for key, mod in modules.items():
-      del sys.modules[key]
-      self.state['disables'][key] = mod
+    pass
 
   def autodisable(self) -> None:
-    for loader, name, ispkg in self.discover():
-      self.disable(name)
+    pass
